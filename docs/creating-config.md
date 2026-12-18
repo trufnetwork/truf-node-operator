@@ -72,9 +72,13 @@ Example usage:
 ```bash
 kwild setup init --genesis ./configs/network/v2/genesis.json \
   --p2p.bootnodes "1fb91e9aa09d0e4467e1c42883a7ea7e89aaf8dfe3ccec1990096e058907f7e9#ed25519@node-1.mainnet.truf.network:26656,66a720f322c30018bebc0ee4efa013a8e5982ea75cea27453eaad5cc8bfc5435#ed25519@node-2.mainnet.truf.network:26656" \
+  --state-sync.enable \
+  --state-sync.trusted-providers "1fb91e9aa09d0e4467e1c42883a7ea7e89aaf8dfe3ccec1990096e058907f7e9#ed25519@node-1.mainnet.truf.network:26656" \
   --root ./my-node-config \
   [other options]
 ```
+
+A new node needs the two state sync flags: with an empty database and state sync off, it stops with `snapshot file not provided`. See [Peer Configuration](#peer-configuration).
 
 ### Listening Addresses
 
