@@ -70,8 +70,8 @@ You should use this option to specify the genesis file provided in the `configs/
 Example usage:
 
 ```bash
-kwild setup init -genesis ./configs/network/v2/genesis.json \
-  --p2p.bootnodes "4e0b5c952be7f26698dc1898ff3696ac30e990f25891aeaf88b0285eab4663e1#ed25519@node-1.mainnet.truf.network:26656,0c830b69790eaa09315826403c2008edc65b5c7132be9d4b7b4da825c2a166ae#ed25519@node-2.mainnet.truf.network:26656" \
+kwild setup init --genesis ./configs/network/v2/genesis.json \
+  --p2p.bootnodes "1fb91e9aa09d0e4467e1c42883a7ea7e89aaf8dfe3ccec1990096e058907f7e9#ed25519@node-1.mainnet.truf.network:26656,66a720f322c30018bebc0ee4efa013a8e5982ea75cea27453eaad5cc8bfc5435#ed25519@node-2.mainnet.truf.network:26656" \
   --root ./my-node-config \
   [other options]
 ```
@@ -80,8 +80,8 @@ kwild setup init -genesis ./configs/network/v2/genesis.json \
 
 ```
 --rpc.listen                        JSON-RPC listen address (default "0.0.0.0:8484")
---p2p.listen string                 P2P listen address (default "tcp://0.0.0.0:6600")
---p2p.external_address string       P2P external address for peer advertising
+--p2p.listen string                 P2P listen address (default "0.0.0.0:6600")
+--p2p.external-address string       P2P external address for peer advertising
 ```
 
 Important:
@@ -92,15 +92,16 @@ Important:
 
 ```
 --p2p.bootnodes string          Bootstrap nodes for initial network connection
---statesync.trusted_providers   List of the trusted snapshot providers in the node ID format
+--state-sync.enable             Use state sync (snapshots) instead of block sync
+--state-sync.trusted-providers  List of the trusted snapshot providers in the node ID format
 ```
 
 Recommendations:
 - Set critical nodes as bootnodes for initial network connection. We recommend that you add our TN nodes as bootnodes.
-  For example: `--p2p.bootnodes "4e0b5c952be7f26698dc1898ff3696ac30e990f25891aeaf88b0285eab4663e1#ed25519@node-1.mainnet.truf.network:26656,0c830b69790eaa09315826403c2008edc65b5c7132be9d4b7b4da825c2a166ae#ed25519@node-2.mainnet.truf.network:26656"`
+  For example: `--p2p.bootnodes "1fb91e9aa09d0e4467e1c42883a7ea7e89aaf8dfe3ccec1990096e058907f7e9#ed25519@node-1.mainnet.truf.network:26656,66a720f322c30018bebc0ee4efa013a8e5982ea75cea27453eaad5cc8bfc5435#ed25519@node-2.mainnet.truf.network:26656"`
 - Use the node list provided in `configs/network/v2/network-nodes.csv` as seeds for initial peer discovery
-- Configure trusted providers for state sync using `--statesync.trusted_providers`. Currently, `node-1.mainnet.truf.network` is the canonical snapshot provider; other nodes do not generate snapshots. Example:
-  `--statesync.trusted_providers "4e0b5c952be7f26698dc1898ff3696ac30e990f25891aeaf88b0285eab4663e1#ed25519@node-1.mainnet.truf.network:26656"`
+- Configure trusted providers for state sync using `--state-sync.trusted-providers`, together with `--state-sync.enable`: the trusted providers are only used when state sync is enabled. Currently, `node-1.mainnet.truf.network` is the canonical snapshot provider; other nodes do not generate snapshots. Example:
+  `--state-sync.enable --state-sync.trusted-providers "1fb91e9aa09d0e4467e1c42883a7ea7e89aaf8dfe3ccec1990096e058907f7e9#ed25519@node-1.mainnet.truf.network:26656"`
 - When specifying node IDs for peer connections, always use the full format: `<public key>#<key type>@<IP address>:<port>`
 
 ### Custom Database Configuration
@@ -118,7 +119,7 @@ If using a custom PostgreSQL setup, configure these parameters:
 ## Additional Configuration
 
 ```
---db.read_timeout duration   Database read timeout (recommended: 60s, default: 5s)
+--db.read-timeout duration   Database read timeout (recommended: 60s, default: 45s)
 ```
 
 We recommend a 60s timeout due to the potentially long execution time of deeply nested TN queries. The configuration file will be generated in the specified root directory.
@@ -145,9 +146,11 @@ Remember to review and adjust these settings based on your specific requirements
 
 ```bash
 kwild setup init \
-    -genesis ./configs/network/v2/genesis.json \
-    --p2p.bootnodes "4e0b5c952be7f26698dc1898ff3696ac30e990f25891aeaf88b0285eab4663e1#ed25519@node-1.mainnet.truf.network:26656,0c830b69790eaa09315826403c2008edc65b5c7132be9d4b7b4da825c2a166ae#ed25519@node-2.mainnet.truf.network:26656" \
-    --root ./tn-config \
+    --genesis ./configs/network/v2/genesis.json \
+    --p2p.bootnodes "1fb91e9aa09d0e4467e1c42883a7ea7e89aaf8dfe3ccec1990096e058907f7e9#ed25519@node-1.mainnet.truf.network:26656,66a720f322c30018bebc0ee4efa013a8e5982ea75cea27453eaad5cc8bfc5435#ed25519@node-2.mainnet.truf.network:26656" \
+    --state-sync.enable \
+    --state-sync.trusted-providers "1fb91e9aa09d0e4467e1c42883a7ea7e89aaf8dfe3ccec1990096e058907f7e9#ed25519@node-1.mainnet.truf.network:26656" \
+    --root ./tn-config
 ```
 
-Note: In the example above, the bootnode is specified using the full node ID format (`<public key>#<key type>@<IP address>:<port>`).
+Note: In the example above, the bootnodes and the trusted provider are specified using the full node ID format (`<public key>#<key type>@<IP address>:<port>`). Keep the state sync flags on a new node: the v2 genesis file sets a `state_hash`, so a node that starts with an empty database and state sync off stops with `snapshot file not provided`.
